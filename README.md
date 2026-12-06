@@ -50,6 +50,10 @@ A device's `type` picks its template through the `templates` map. The built-in d
 
     sudo ./install_zabbix.sh --hub <hub> --id <spoke-id> --secret <secret>
 
+The proxy installer defaults `CacheSize` to `128M` when the main proxy configuration
+has no active setting, avoiding configuration-cache exhaustion on larger inventories.
+Reinstalling preserves an explicitly configured `CacheSize`.
+
 ### Reinstalling the Zabbix server
 
 Deploy the `zabbix-server` role (hub `load-role`; add `force: true` to re-run) or run `install_zabbix_server.sh` on the VM (flags: `--db-*`, `--timescale`, `--self-signed`, `--server-name`). The script is idempotent. It:

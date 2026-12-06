@@ -40,6 +40,8 @@ setkey() { grep -q "^$1=" "$CONF" && sed -i "s|^$1=.*|$1=$2|" "$CONF" || echo "$
 setkey ProxyMode 0
 setkey Server "$SERVER"
 setkey Hostname "$PROXY_NAME"
+# The packaged 8M cache cannot hold larger tenant inventories; preserve explicit tuning.
+grep -q '^CacheSize=' "$CONF" || setkey CacheSize 128M
 # The proxy DB lives in RAM (/run): the hourly housekeeper's SQLite deletes and
 # fsyncs stalled slow VM storage for ~60s, freezing everything else on the host.
 # It is only a buffer + config cache; the proxy re-creates it and re-syncs its
