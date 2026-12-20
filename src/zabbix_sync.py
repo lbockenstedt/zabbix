@@ -572,7 +572,12 @@ class HostSync:
             except Exception as e:  # noqa: BLE001 - one bad batch must not stop the run
                 logger.error("zabbix sync error: purge %d ping-only hosts: %s", len(batch), e)
                 summary["errors"].append(f"purge batch {i // 100}: {e}")
-        # Log the counts and return the summary.
-        logger.info("zabbix sync done: %s", {k: summary[k] for k in
-                                             ("created", "refreshed", "disabled", "deleted", "purged")})
+        # Label completion separately from success so per-host errors cannot
+        # be mistaken for a clean run in the final summary.
+        counts = {k: summary[k] for k in
+                  ("created", "refreshed", "disabled", "deleted", "purged")}
+        outcome = "ERROR" if summary["errors"] else "SUCCESS"
+        log = logger.error if summary["errors"] else logger.info
+        log("zabbix sync done: status=%s counts=%s errors=%d held=%d",
+            outcome, counts, len(summary["errors"]), len(summary["held"]))
         return summary
