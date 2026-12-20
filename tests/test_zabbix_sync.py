@@ -197,6 +197,17 @@ def test_missing_template_is_reported_not_raised():
     assert result["created"] == 0 and "Aruba CX by SNMP" in result["errors"][0]
 
 
+def test_completion_log_marks_a_sync_with_errors_as_error(caplog):
+    """The completion line distinguishes a finished failed sync from a clean one."""
+    api = FakeApi(templates=("ICMP Ping",))
+    with caplog.at_level("INFO", logger="ZabbixSync"):
+        result = run(zs.HostSync(api, CFG).run([dev("CRSW1")], now=NOW))
+
+    assert result["errors"]
+    assert "zabbix sync done: status=ERROR" in caplog.text
+    assert "errors=1" in caplog.text
+
+
 def test_bundled_template_is_imported_once_and_linked():
     api = FakeApi()
     r = run(zs.HostSync(api, zs.DEFAULTS).run([dev("NAS", type_="truenas")], now=NOW))
